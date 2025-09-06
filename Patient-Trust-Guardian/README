@@ -1,0 +1,310 @@
+# SecureHealth Clinical Data Management Contract
+
+A comprehensive blockchain-based solution for secure clinical data sharing between healthcare institutions while ensuring patient privacy, consent management, and regulatory compliance.
+
+##  Overview
+
+SecureHealth is a smart contract built on the Stacks blockchain that enables healthcare providers to securely store, share, and access clinical data with proper patient consent and audit trails. The system ensures HIPAA compliance and provides granular access controls for sensitive medical information.
+
+##  Key Features
+
+-  **Secure Data Storage**: Encrypted clinical data storage with content hashing
+- **Patient Privacy Control**: Granular privacy settings and consent management
+- **Provider Verification**: Licensed healthcare institution registry with verification
+- **Consent Management**: Time-bound, revocable patient consent system
+- **Audit Trails**: Comprehensive logging of all data access and operations
+- **Access Control**: Role-based permissions and authorization checks
+- **Real-time Compliance**: Automated HIPAA-compliant data sharing protocols
+
+##  Architecture
+### Core Components
+
+1. **Patient Registry** - Verified patient information and privacy settings
+2. **Healthcare Provider Registry** - Licensed medical institutions with verification status
+3. **Clinical Data Repository** - Secure medical record storage with encryption
+4. **Consent Management System** - Patient authorization and permission controls
+5. **Audit Trail System** - Comprehensive access logging and compliance tracking
+
+### Data Structures
+
+#### Patient Registration
+```clarity
+{
+  wallet-principal: principal,
+  patient-full-name: (string-ascii 128),
+  birth-date-timestamp: uint,
+  registration-block-height: uint,
+  account-status: bool,
+  privacy-settings: uint
+}
+```
+
+#### Healthcare Provider
+```clarity
+{
+  institution-wallet: principal,
+  institution-name: (string-ascii 128),
+  medical-license-id: (string-ascii 64),
+  verification-status: bool,
+  operational-status: bool,
+  specialization-codes: (list 5 (string-ascii 16))
+}
+```
+
+#### Clinical Data Record
+```clarity
+{
+  patient-identifier: (string-ascii 64),
+  attending-provider-id: (string-ascii 64),
+  data-content-hash: (buff 32),
+  medical-data-category: (string-ascii 32),
+  encryption-enabled: bool,
+  additional-metadata: (string-ascii 256),
+  data-sensitivity-level: uint
+}
+```
+
+##  Getting Started
+### Prerequisites
+
+- [Clarinet](https://docs.hiro.so/stacks/clarinet) CLI tool
+- Node.js and npm (for testing)
+- Stacks wallet for deployment
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd securehealth-contract
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Check contract syntax:
+```bash
+clarinet check
+```
+
+4. Run tests:
+```bash
+npm test
+```
+
+### Deployment
+
+1. Deploy to testnet:
+```bash
+clarinet deployments generate --testnet
+clarinet deployments apply --testnet
+```
+
+2. Deploy to mainnet:
+```bash
+clarinet deployments generate --mainnet
+clarinet deployments apply --mainnet
+```
+
+##  Usage Guide
+### 1. Patient Registration
+
+Patients can register themselves in the system:
+
+```clarity
+(contract-call? .securehealth register-new-patient 
+  "patient-001" 
+  "John Doe" 
+  u1609459200) ;; Birth date as timestamp
+```
+
+### 2. Healthcare Provider Registration
+
+Medical institutions can register (requires admin verification):
+
+```clarity
+(contract-call? .securehealth register-healthcare-institution
+  "provider-001"
+  "City General Hospital"
+  "MED-12345"
+  (list "CARDIOLOGY" "SURGERY"))
+```
+
+### 3. Grant Data Access Consent
+
+Patients grant access permission to healthcare providers:
+
+```clarity
+(contract-call? .securehealth grant-data-access-consent
+  "patient-001"
+  "provider-001"
+  u1000000 ;; Expiration block
+  (list "LAB-RESULTS" "IMAGING")
+  u2) ;; Scope level
+```
+
+### 4. Store Clinical Data
+
+Healthcare providers store medical records:
+
+```clarity
+(contract-call? .securehealth store-clinical-data-record
+  "record-001"
+  "patient-001"
+  "provider-001"
+  0x1234567890abcdef ;; Content hash
+  "LAB-RESULTS"
+  true ;; Encryption enabled
+  "Blood work - annual checkup"
+  u3) ;; Sensitivity level
+```
+
+### 5. Access Clinical Data
+
+Authorized providers access patient records:
+
+```clarity
+(contract-call? .securehealth access-clinical-data-record
+  "record-001"
+  "provider-001")
+```
+
+##  API Reference
+### Public Functions
+
+#### Patient Management
+- `register-new-patient` - Register a new patient
+- `update-patient-privacy-settings` - Modify privacy preferences
+
+#### Provider Management
+- `register-healthcare-institution` - Register healthcare provider
+- `verify-healthcare-provider` - Admin function to verify providers
+- `suspend-healthcare-provider` - Admin function to suspend providers
+
+#### Consent Management
+- `grant-data-access-consent` - Grant access permission to provider
+- `revoke-data-access-consent` - Revoke previously granted consent
+
+#### Data Management
+- `store-clinical-data-record` - Store medical record
+- `access-clinical-data-record` - Access authorized medical records
+
+#### Emergency Functions
+- `emergency-revoke-all-consents` - Emergency consent revocation
+
+### Read-Only Functions
+
+- `get-patient-profile` - Retrieve patient information
+- `get-healthcare-provider-profile` - Get provider details
+- `get-consent-details` - Check consent status
+- `get-clinical-record-metadata` - Get record metadata
+- `check-consent-authorization` - Verify access permissions
+- `get-audit-log-entry` - Retrieve audit trail entry
+- `get-contract-statistics` - Get system statistics
+
+##  Security Features
+### Access Control
+- **Role-based permissions** for different user types
+- **Multi-factor authorization** for sensitive operations
+- **Time-bound consent** with automatic expiration
+
+### Data Protection
+- **Content hashing** for data integrity verification
+- **Encryption support** for sensitive information
+- **Granular sensitivity levels** for different data types
+
+### Audit & Compliance
+- **Comprehensive audit trails** for all operations
+- **HIPAA-compliant** logging and access controls
+- **Immutable records** on blockchain for transparency
+
+##  Configuration
+### System Constants
+
+```clarity
+maximum-consent-duration: u52560    ;; ~1 year in blocks
+minimum-consent-duration: u144      ;; ~1 day in blocks
+maximum-data-types-per-consent: u10 ;; Max data types per consent
+audit-log-retention-period: u2102400 ;; ~4 years in blocks
+```
+
+### Privacy Levels
+- **Level 0**: Public (basic demographics)
+- **Level 1**: Standard (most medical data)
+- **Level 2**: Sensitive (mental health, genetic data)
+- **Level 3**: Restricted (highly sensitive information)
+
+### Sensitivity Levels
+- **Level 1**: General medical information
+- **Level 2**: Diagnostic results
+- **Level 3**: Treatment records
+- **Level 4**: Highly sensitive data
+
+##  Testing
+Run the complete test suite:
+
+```bash
+npm test
+```
+
+Test specific functionality:
+
+```bash
+# Test patient registration
+npm run test:patients
+
+# Test provider management
+npm run test:providers
+
+# Test consent management
+npm run test:consent
+
+# Test data access
+npm run test:data-access
+```
+
+##  Monitoring & Analytics
+### Contract Statistics
+
+The contract provides real-time statistics:
+- Total registered patients
+- Total certified providers
+- Current block height
+- Contract administrator info
+
+### Audit Trail Analysis
+
+Access comprehensive audit logs for:
+- Data access patterns
+- Consent management activities
+- Provider verification events
+- System administrative actions
+
+##  Error Codes
+### Authentication & Authorization (100-102)
+- `ERR-UNAUTHORIZED-ACCESS (100)`: Caller lacks required permissions
+- `ERR-INSUFFICIENT-PERMISSIONS (101)`: Operation requires higher privileges
+- `ERR-INVALID-CALLER (102)`: Invalid caller for this operation
+
+### Data Validation (200-204)
+- `ERR-INVALID-PATIENT-DATA (200)`: Patient data validation failed
+- `ERR-INVALID-PROVIDER-DATA (201)`: Provider data validation failed
+- `ERR-INVALID-CLINICAL-DATA (202)`: Clinical data validation failed
+- `ERR-MALFORMED-PARAMETERS (203)`: Input parameters are malformed
+- `ERR-EMPTY-REQUIRED-FIELD (204)`: Required field is empty
+
+### Entity Management (300-305)
+- `ERR-PATIENT-NOT-FOUND (300)`: Patient record not found
+- `ERR-PROVIDER-NOT-REGISTERED (301)`: Provider not registered
+- `ERR-PROVIDER-NOT-VERIFIED (302)`: Provider not verified
+- `ERR-CLINICAL-RECORD-NOT-FOUND (303)`: Clinical record not found
+- `ERR-ENTITY-ALREADY-EXISTS (304)`: Entity already exists
+- `ERR-ENTITY-INACTIVE (305)`: Entity is inactive
+
+### Consent Management (400-403)
+- `ERR-CONSENT-NOT-GRANTED (400)`: Consent not granted
+- `ERR-CONSENT-EXPIRED (401)`: Consent has expired
+- `ERR-CONSENT-ALREADY-REVOKED (402)`: Consent already revoked
+- `ERR-CONSENT-NOT-REVOCABLE (403)`: Consent cannot be revoked
